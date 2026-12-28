@@ -133,7 +133,7 @@ def patch_kernel(in_path: str, out_path: str, xpwntool: str | None = None) -> No
             dec_path = os.path.join(td, "kc_raw.bin")
             pat_path = os.path.join(td, "kc_patched.bin")
             subprocess.run(
-                [xpwntool, in_path, dec_path, "-iv", KC511_IV, "-k", KC511_KEY, "-decrypt"],
+                [xpwntool, in_path, dec_path, "-iv", KC511_IV, "-k", KC511_KEY],
                 check=True,
             )
             patch_kernel(dec_path, pat_path, xpwntool=None)
