@@ -266,7 +266,7 @@ cmd_install_435() {
 
   mkdir -p "$WORK_DIR/patched"
 
-  log "iOS 4.3.5 stok wifiFirmwareLoader, WiFiManager ve keybagd cihazdan cekiliyor..."
+  log "iOS 4.3.5 stok wifiFirmwareLoader, WiFiManager, keybagd ve mDNSResponder cihazdan cekiliyor..."
   rssh '
     [ -f /mnt1/usr/libexec/wifiFirmwareLoader.bak ] && cat /mnt1/usr/libexec/wifiFirmwareLoader.bak || cat /mnt1/usr/libexec/wifiFirmwareLoader
   ' > "$WORK_DIR/wifiFirmwareLoader_435"
@@ -279,7 +279,11 @@ cmd_install_435() {
     [ -f /mnt1/usr/libexec/keybagd.bak ] && cat /mnt1/usr/libexec/keybagd.bak || cat /mnt1/usr/libexec/keybagd
   ' > "$WORK_DIR/keybagd_435"
 
-  log "Kernel (SGX/Ekran + IOKit + Commpage + Wi-Fi), Wi-Fi binaryleri ve keybagd yamalanip SHA-256 dogrulaniyor..."
+  rssh '
+    [ -f /mnt1/usr/sbin/mDNSResponder.bak ] && cat /mnt1/usr/sbin/mDNSResponder.bak || cat /mnt1/usr/sbin/mDNSResponder
+  ' > "$WORK_DIR/mDNSResponder_435"
+
+  log "Kernel (SGX/Ekran + IOKit + Commpage + Wi-Fi + Kamera + cprotect), Wi-Fi binaryleri, keybagd ve mDNSResponder yamalanip SHA-256 dogrulaniyor..."
   python3 "$SCRIPT_DIR/patch_files.py" \
     --xpwntool "$xpwntool_bin" \
     --kernel-in "$WORK_DIR/backup_511/kernelcache.511" \
@@ -289,7 +293,9 @@ cmd_install_435() {
     --wm-in "$WORK_DIR/WiFiManager_435" \
     --wm-out "$WORK_DIR/patched/WiFiManager" \
     --keybagd-in "$WORK_DIR/keybagd_435" \
-    --keybagd-out "$WORK_DIR/patched/keybagd"
+    --keybagd-out "$WORK_DIR/patched/keybagd" \
+    --mdns-in "$WORK_DIR/mDNSResponder_435" \
+    --mdns-out "$WORK_DIR/patched/mDNSResponder"
 
   log "Yamali kernelcache cihaza yukleniyor..."
   rssh '
@@ -318,6 +324,13 @@ cmd_install_435() {
     cat > /mnt1/usr/libexec/keybagd
     chmod 755 /mnt1/usr/libexec/keybagd
   ' < "$WORK_DIR/patched/keybagd"
+
+  log "Yamali mDNSResponder yukleniyor (DNS / App Switcher donma duzeltmesi)..."
+  rssh '
+    [ -f /mnt1/usr/sbin/mDNSResponder.bak ] || cp -p /mnt1/usr/sbin/mDNSResponder /mnt1/usr/sbin/mDNSResponder.bak
+    cat > /mnt1/usr/sbin/mDNSResponder
+    chmod 755 /mnt1/usr/sbin/mDNSResponder
+  ' < "$WORK_DIR/patched/mDNSResponder"
 
   log "iOS 5.1.1 /usr/lib/dyld yukleniyor (4.3.5 dyld _vm_allocate/OOM hatasini onlemek icin)..."
   rssh '
@@ -372,10 +385,14 @@ cmd_post_jb() {
   require_deps
   check_ramdisk no
 
-  log "Legacy iOS Kit Jailbreak sonrasi bozulan /etc/fstab duzeltiliyor..."
+  log "Legacy iOS Kit Jailbreak sonrasi bozulan /etc/fstab ve Wallpaper symlink duzeltiliyor..."
   rssh '
     printf "/dev/disk0s1s1 / hfs rw 0 1\n/dev/disk0s1s2 /private/var hfs rw 0 2\n" > /mnt1/etc/fstab
     cat /mnt1/etc/fstab
+    if [ -d /mnt2/stash/Wallpaper/iPhone ]; then
+      rm -f /mnt1/Library/Wallpaper
+      ln -s /private/var/stash/Wallpaper /mnt1/Library/Wallpaper
+    fi
     nvram auto-boot=true
     sync 2>/dev/null || true
   '
