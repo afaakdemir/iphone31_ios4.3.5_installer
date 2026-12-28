@@ -1,8 +1,6 @@
-# iphone31_ios4.3.5_installer
-
 # iPhone 4 GSM (`iPhone3,1` / `N90AP`) — iOS 4.3.5 (8L1) on iOS 5.1.1 (9B206) Kernel
 
-Bu araç seti, **iPhone 4 GSM (`iPhone3,1`)** cihazında Legacy iOS Kit (`powdersn0w` / iOS 7.1.2 `iBoot` exploit) ile **iOS 5.1.1 (`9B206`) kernel** üzerinde **iOS 4.3.5 (`8L1`)** çalıştırmak için gerekli **tüm yamaları** (Ekran/SGX, IOKit, Commpage, Wi-Fi tarama & bağlanma, kalıcı `keybagd` / Keychain, Jailbreak sonrası `/etc/fstab` ve disk alanı stashing) otomatik olarak uygular.
+Bu araç seti, **iPhone 4 GSM (`iPhone3,1`)** cihazında Legacy iOS Kit (`powdersn0w` / iOS 7.1.2 `iBoot` exploit) ile **iOS 5.1.1 (`9B206`) kernel** üzerinde **iOS 4.3.5 (`8L1`)** çalıştırmak için gerekli **tüm yamaları** (Ekran/SGX, Kamera/JPEG & `IOSurfaceSendRight`, IOKit, Commpage, Wi-Fi tarama & bağlanma, kalıcı `keybagd` / Keychain, Jailbreak sonrası `/etc/fstab` ve disk alanı stashing) otomatik olarak uygular.
 
 > Telif hakkı olan hiçbir Apple dosyası içermez — tüm yamalar cihazdaki orijinal iOS 5.1.1 ve iOS 4.3.5 dosyalarından **SHA-256 doğrulamalı** olarak anlık üretilir.
 
@@ -52,7 +50,7 @@ Aynı SSH Ramdisk oturumundan hiç çıkmadan (veya tekrar SSH Ramdisk açarak) 
 
 Bu adım otomatik olarak şunları yapar:
    - IPSW içindeki `038-2288-002.dmg` (iOS 4.3.5 rootfs) dosyasının şifresini çözer, mount eder ve 5.1.1'in 1.1 GB'lık `/mnt1` bölümü üzerine izinleri/sahiplikleri koruyarak yazar.
-   - iOS 5.1.1 `kernelcache`'i açar, **134 yamayı** (Commpage, IOKit, PowerVR SGX/Ekran, Wi-Fi `APPLE80211_IOC_SCAN_REQ_MULTIPLE`) uygular, SHA-256 doğrular ve `xpwntool` ile tekrar paketler.
+   - iOS 5.1.1 `kernelcache`'i açar, **200 yamayı** (Commpage, IOKit, PowerVR SGX/Ekran, Kamera `AppleJPEGDriverUserClient` 44B↔88B + `IOSurfaceSendRight` `0x4bc`, Wi-Fi `APPLE80211_IOC_SCAN_REQ_MULTIPLE`) uygular, SHA-256 doğrular ve `xpwntool` ile tekrar paketler.
    - iOS 4.3.5 `wifiFirmwareLoader` (`AppleBCMWLAN` -> `AppleBCMWLANBusInterfaceSdio`) ve `WiFiManager` (scan struct uyumu + `APPLE80211_IOC_CURRENT_NETWORK` `0xc9` -> `0x67`) dosyalarını yamalar ve SHA-1 CodeDirectory imzalarını yeniler.
    - iOS 4.3.5 `keybagd` dosyasını yamalar: ilk açılışta sistem keybag'ini oluşturup `KBSaveKeyBag` ile `/var/keybags/systembag.kb` olarak kalıcı kaydeder (yeniden başlatmalarda Wi-Fi şifrelerinin ve Keychain'in silinmesini/okunamamasını önler).
    - iOS 5.1.1 `4329b1` Wi-Fi firmware dosyalarını `/usr/share/firmware/wifi/4329b1/` altına kopyalar.
@@ -67,7 +65,7 @@ Bu adım otomatik olarak şunları yapar:
    ```bash
    ./install_ios435.sh post-jb
    ```
-   `/etc/fstab` düzeltilir, `auto-boot=true` ayarlanır ve cihaz **Jailbreak + Cydia + OpenSSH + Ekran + Wi-Fi** tam çalışır şekilde açılır!
+   `/etc/fstab` düzeltilir, `auto-boot=true` ayarlanır ve cihaz **Jailbreak + Cydia + OpenSSH + Ekran + Kamera + Wi-Fi** tam çalışır şekilde açılır!
 
 ---
 
